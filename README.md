@@ -2,6 +2,8 @@
 
 为珂芝 GT68 HE 制作的非官方 Windows 桌面工具。采用 C# 和 WPF，直接使用 Windows HID 接口。项目与键盘厂商无隶属关系。
 
+[查看 5.0 至 6.0 更新日志](CHANGELOG.md) · [程序源码](src/) · [离线测试](tests/Offline.cs)
+
 ## 适用范围
 
 - Windows x64，.NET Framework 4.8，USB 有线连接。
