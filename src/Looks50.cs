@@ -1,0 +1,18 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Web.Script.Serialization;
+partial class Hub {
+ string search50="";
+ bool Match50(Look v){if(currentLight==null||suspended||currentLight.slot!=active||v.Effect==0)return false;var a=currentLight.page;return a[8]==v.Effect&&a[9]==v.Level&&a[17]==v.Channel&&a[24]==v.StripMode&&a[25]==v.StripLevel&&(!HasSpeed(v.Effect)||4-a[10]==v.Speed)&&(!HasDirection(v.Effect)||a[11]==v.Direction)&&(a[12]!=0)==v.Rainbow&&(v.Rainbow||RGBAt(a,14)==v.Top)&&(a[44]!=0)==v.LowerMulti&&(v.LowerMulti||RGBAt(a,46)==v.Bottom)&&(v.StripMode>=3||RGBAt(a,29)==v.Front);}
+ void Search50(Panel row,Panel grid){T(row,"搜索",13);var input=new TextBox{Width=128,Margin=new Thickness(4),Padding=new Thickness(6),Text=search50,MaxLength=30,Background=card,Foreground=ink,CaretBrush=ink,BorderBrush=muted};row.Children.Add(input);input.TextChanged+=(s,e)=>{search50=input.Text.Trim();foreach(var b in grid.Children.OfType<Button>())b.Visibility=Filter50((Look)b.Tag)?Visibility.Visible:Visibility.Collapsed;};Btn(row,"导入灯效",()=>{var d=new Microsoft.Win32.OpenFileDialog{Filter="灯效文件|*.kzzilight"};if(d.ShowDialog()!=true)return;if(new FileInfo(d.FileName).Length>32000)throw new IOException("文件过大");var v=new JavaScriptSerializer().Deserialize<Look>(File.ReadAllText(d.FileName));v.Check();if(lightEdited&&!Confirm("替换当前灯光草稿？不会写入键盘。"))return;SelectLook(v);chosen="";lightingPage=0;Editor();Say("已导入预览，点击保存灯效加入收藏");});}
+ bool Filter50(Look v){return (v.Name+" "+EffectName(v.Effect)).IndexOf(search50,StringComparison.OrdinalIgnoreCase)>=0;}
+ void Extra50(ContextMenu menu,Look v){var export=new MenuItem{Header="导出灯效…"};menu.Items.Add(export);export.Click+=(s,e)=>{try{var d=new Microsoft.Win32.SaveFileDialog{Filter="灯效文件|*.kzzilight",FileName=string.Concat(v.Name.Where(c=>!Path.GetInvalidFileNameChars().Contains(c)))};if(d.ShowDialog()==true){File.WriteAllText(d.FileName,new JavaScriptSerializer().Serialize(v));Say("已导出灯效 · "+v.Name);}}catch(Exception ex){Say(ex.Message);}};}
+ void Card50(Button b,Look v){b.Tag=v;b.Visibility=Filter50(v)?Visibility.Visible:Visibility.Collapsed;b.AllowDrop=true;Point start=new Point();b.PreviewMouseLeftButtonDown+=(s,e)=>start=e.GetPosition(b);b.PreviewMouseMove+=(s,e)=>{if(e.LeftButton==MouseButtonState.Pressed&&b.IsPressed&&(e.GetPosition(b)-start).Length>10){b.ReleaseMouseCapture();DragDrop.DoDragDrop(b,new DataObject("KzziLook50",v.Name),DragDropEffects.Move);}};b.Drop+=(s,e)=>{try{if(!e.Data.GetDataPresent("KzziLook50",false))return;var from=looks.FirstOrDefault(x=>x.Name==(e.Data.GetData("KzziLook50",false) as string));if(from==null||from==v)return;if(from.Pinned!=v.Pinned){Say("请在同一置顶分组内拖动");return;}var list=looks.ToList();int i=list.IndexOf(v);list.Remove(from);list.Insert(i,from);var temp=LibraryFile+Guid.NewGuid().ToString("N");File.WriteAllText(temp,new JavaScriptSerializer().Serialize(list));File.Replace(temp,LibraryFile,null);looks=list;Editor();Say("已保存排序");}catch(Exception ex){Say(ex.Message);}};}
+ Border Swatch50(Look v){var g=Grad(v.Top,v.Bottom,90);var tile=new Border{Height=29,CornerRadius=new CornerRadius(7),Background=g};if(KindOfLook(v.Effect)>1&&SystemParameters.ClientAreaAnimation){var a=new DoubleAnimation(.2,.85,TimeSpan.FromSeconds(2.4-v.Speed*.35)){AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever};var stop=new GradientStop(((SolidColorBrush)B(v.Front)).Color,.5);g.GradientStops.Add(stop);tile.Loaded+=(s,e)=>stop.BeginAnimation(GradientStop.OffsetProperty,a);tile.Unloaded+=(s,e)=>stop.BeginAnimation(GradientStop.OffsetProperty,null);}return tile;}
+}

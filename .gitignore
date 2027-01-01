@@ -1,0 +1,13 @@
+*
+!/.gitignore
+!/README.md
+!/build.ps1
+!/src/
+!/src/*.cs
+!/assets/
+!/assets/KZZI.ico
+!/tests/
+!/tests/Offline.cs
+!/.github/
+!/.github/workflows/
+!/.github/workflows/windows.yml
